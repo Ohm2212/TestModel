@@ -472,16 +472,24 @@ if __name__ == "__main__":
     import time
     import webbrowser
 
-    def is_port_in_use(port_to_check: int) -> bool:
-        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-            return s.connect_ex(('127.0.0.1', port_to_check)) == 0
+    env_port = os.environ.get("PORT")
+    if env_port:
+        selected_port = int(env_port)
+        bind_host = os.environ.get("HOST", "0.0.0.0")
+        auto_open_browser = False
+    else:
+        def is_port_in_use(port_to_check: int) -> bool:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                return s.connect_ex(('127.0.0.1', port_to_check)) == 0
 
-    selected_port = 8000
-    candidate_ports = [8000, 8001, 8080, 8888, 5000]
-    for p in candidate_ports:
-        if not is_port_in_use(p):
-            selected_port = p
-            break
+        selected_port = 8000
+        candidate_ports = [8000, 8001, 8080, 8888, 5000]
+        for p in candidate_ports:
+            if not is_port_in_use(p):
+                selected_port = p
+                break
+        bind_host = os.environ.get("HOST", "127.0.0.1")
+        auto_open_browser = os.environ.get("NO_BROWSER", "").lower() not in ("1", "true")
 
     def _open_browser_when_ready(port_num: int):
         # รอ 1.2 วินาทีเพื่อให้ Uvicorn ทำการ bind socket และพร้อมรับ request
@@ -491,14 +499,14 @@ if __name__ == "__main__":
         except Exception:
             pass
 
-    # เปิดเบราว์เซอร์อัตโนมัติ (สามารถปิดได้ด้วย NO_BROWSER=1)
-    if os.environ.get("NO_BROWSER", "").lower() not in ("1", "true"):
+    # เปิดเบราว์เซอร์อัตโนมัติเฉพาะตอนรันในเครื่อง (ปิดได้ด้วย NO_BROWSER=1)
+    if auto_open_browser:
         threading.Thread(target=_open_browser_when_ready, args=(selected_port,), daemon=True).start()
 
     print(f"\n========================================================")
     print(f"🚀 SkillMatch IT - เซิร์ฟเวอร์พร้อมใช้งานแล้ว!")
-    print(f"🌐 เข้าใช้งานผ่านเว็บเบราว์เซอร์: http://127.0.0.1:{selected_port}")
+    print(f"🌐 เข้าใช้งานผ่านเว็บเบราว์เซอร์: http://{bind_host}:{selected_port}")
     print(f"   (กด Ctrl+C ในหน้าต่างนี้เพื่อหยุดการทำงาน)")
     print(f"========================================================\n")
 
-    uvicorn.run(app, host="127.0.0.1", port=selected_port)
+    uvicorn.run(app, host=bind_host, port=selected_port)

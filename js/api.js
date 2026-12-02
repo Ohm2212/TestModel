@@ -2,7 +2,9 @@
  * API Client & Network Service for AI Job Matcher
  */
 window.ApiClient = {
-    baseUrl: "http://127.0.0.1:8000",
+    baseUrl: (window.location.origin && window.location.origin.startsWith("http"))
+        ? window.location.origin
+        : "http://127.0.0.1:8000",
 
     escapeHTML(str) {
         const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -11,13 +13,15 @@ window.ApiClient = {
 
     async detectActiveBackend() {
         const ports = [8000, 8001, 8080, 8888, 5000];
+        const isHttpOrigin = Boolean(window.location.origin && window.location.origin.startsWith("http"));
+        const isLocalHost = ["127.0.0.1", "localhost", ""].includes(window.location.hostname);
 
         // 1. Try current window origin if on HTTP/HTTPS
-        if (window.location.origin && window.location.origin.startsWith("http")) {
+        if (isHttpOrigin) {
             try {
                 const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 800);
-                const res = await fetch(`${window.location.origin}/`, { method: "GET", signal: controller.signal });
+                const timeoutId = setTimeout(() => controller.abort(), 5000);
+                const res = await fetch(`${window.location.origin}/health`, { method: "GET", signal: controller.signal });
                 clearTimeout(timeoutId);
                 const info = await res.json();
                 if (info.status === "online") {
@@ -25,15 +29,21 @@ window.ApiClient = {
                     return this.baseUrl;
                 }
             } catch (e) { }
+
+            // On deployed HTTPS/cloud domains, always stick to current origin rather than probing 127.0.0.1
+            if (!isLocalHost) {
+                this.baseUrl = window.location.origin;
+                return this.baseUrl;
+            }
         }
 
-        // 2. Try common local backend ports
+        // 2. Try common local backend ports (local dev / file:// fallback)
         for (const port of ports) {
             const testUrl = `http://127.0.0.1:${port}`;
             try {
                 const controller = new AbortController();
                 const timeoutId = setTimeout(() => controller.abort(), 600);
-                const res = await fetch(`${testUrl}/`, { method: "GET", signal: controller.signal });
+                const res = await fetch(`${testUrl}/health`, { method: "GET", signal: controller.signal });
                 clearTimeout(timeoutId);
                 const info = await res.json();
                 if (info.status === "online") {
