@@ -61,8 +61,11 @@ window.AppState = {
         }
         const badge = document.getElementById('headerSkillBadge');
         if (badge) {
-            badge.textContent = `${this.userSkills.length} ทักษะ`;
+            badge.textContent = String(this.userSkills.length);
             badge.style.display = this.userSkills.length > 0 ? 'inline-flex' : 'none';
+            if (window.NavbarFX && typeof window.NavbarFX.syncActivePill === 'function') {
+                window.NavbarFX.syncActivePill(true);
+            }
         }
     },
 

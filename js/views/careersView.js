@@ -93,43 +93,43 @@ window.CareersView = {
             return;
         }
 
-        grid.innerHTML = roles.map(role => this.renderRoleCard(role)).join('');
+        grid.innerHTML = roles.map((role, idx) => this.renderRoleCard(role, idx)).join('');
     },
 
-    renderRoleCard(role) {
+    renderRoleCard(role, index = 0) {
         const theme = JobComponents.getRoleTheme(role.id);
         const imageUrl = role.image_url || theme.imageUrl;
         const keywords = (role.keywords && role.keywords.length > 0) ? role.keywords : (role.core_skills || []);
 
         return `
-        <article data-role="${ApiClient.escapeHTML(role.id)}"
-            class="interactive-card bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col justify-between">
+        <article data-role="${ApiClient.escapeHTML(role.id)}" style="--stagger-idx: ${index}"
+            class="stagger-item interactive-card bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col justify-between">
             <div class="role-top-bar"></div>
-            <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between gap-4">
-                <div class="space-y-4">
-                    <div class="flex items-start gap-3.5">
-                        <img src="${ApiClient.escapeHTML(imageUrl)}"
-                             alt="${ApiClient.escapeHTML(role.title)}"
-                             class="w-16 h-12 sm:w-20 sm:h-14 rounded-xl border border-slate-100 bg-slate-50 object-cover shrink-0">
-                        <div class="min-w-0 flex-1 space-y-1">
-                            <span class="role-badge inline-block px-2 py-0.5 rounded-md text-[11px] font-bold font-english">
-                                ${ApiClient.escapeHTML(role.id)}
-                            </span>
-                            <h2 class="text-base sm:text-lg font-bold text-slate-900 leading-snug break-words">
-                                ${ApiClient.escapeHTML(role.title)} (${ApiClient.escapeHTML(role.en_title)})
-                            </h2>
-                        </div>
+            <div class="role-header-band relative overflow-hidden p-4 sm:p-5 border-b border-slate-100">
+                <div class="role-watermark text-5xl sm:text-6xl absolute right-3 top-2">${ApiClient.escapeHTML(role.id)}</div>
+                <div class="relative z-10 flex items-start gap-3.5">
+                    <img src="${ApiClient.escapeHTML(imageUrl)}"
+                         alt="${ApiClient.escapeHTML(role.title)}"
+                         class="w-16 h-12 sm:w-20 sm:h-14 rounded-xl border border-slate-200 bg-white object-cover shrink-0 shadow-sm">
+                    <div class="min-w-0 flex-1 space-y-1">
+                        <span class="role-badge inline-block px-2 py-0.5 rounded-md text-[11px] font-bold font-english">
+                            ${ApiClient.escapeHTML(role.id)}
+                        </span>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900 leading-snug break-words">
+                            ${ApiClient.escapeHTML(role.title)} (${ApiClient.escapeHTML(role.en_title)})
+                        </h2>
                     </div>
-
-                    <div class="space-y-2">
-                        <div class="text-xs font-semibold text-slate-400">ทักษะหลักของกลุ่มนี้</div>
-                        <div class="flex flex-wrap gap-2">
-                            ${keywords.slice(0, 8).map(kw => `
-                                <span class="bg-slate-50 text-slate-700 border border-slate-200 px-3 py-1 rounded-lg text-xs sm:text-sm font-english">
-                                    ${ApiClient.escapeHTML(kw)}
-                                </span>
-                            `).join('')}
-                        </div>
+                </div>
+            </div>
+            <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">
+                <div class="space-y-2">
+                    <div class="text-xs font-semibold text-slate-400">ทักษะหลักของกลุ่มนี้</div>
+                    <div class="flex flex-wrap gap-2">
+                        ${keywords.slice(0, 8).map(kw => `
+                            <span class="bg-slate-50 text-slate-700 border border-slate-200 px-3 py-1 rounded-lg text-xs sm:text-sm font-english">
+                                ${ApiClient.escapeHTML(kw)}
+                            </span>
+                        `).join('')}
                     </div>
                 </div>
 

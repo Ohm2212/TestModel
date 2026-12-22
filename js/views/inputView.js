@@ -19,13 +19,19 @@ window.InputView = {
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
                 <section class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 lg:p-8 space-y-5">
-                    <div class="space-y-1.5">
-                        <h1 class="text-xl sm:text-2xl font-bold text-blue-600">
-                            คุณมีทักษะด้านไหนบ้าง?
-                        </h1>
-                        <p class="text-sm sm:text-base text-slate-600">
-                            พิมพ์ทักษะที่มี เพื่อให้ระบบช่วยหาสายงานและตำแหน่งที่ตรงที่สุด
-                        </p>
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div class="space-y-1.5">
+                            <h1 class="text-xl sm:text-2xl font-bold text-blue-600">
+                                คุณมีทักษะด้านไหนบ้าง?
+                            </h1>
+                            <p class="text-sm sm:text-base text-slate-600">
+                                พิมพ์ทักษะที่มี เพื่อให้ระบบช่วยหาสายงานและตำแหน่งที่ตรงที่สุด
+                            </p>
+                        </div>
+                        <span id="selectedSkillsStatusBadge"
+                            class="px-3 py-1 rounded-full text-xs font-semibold shrink-0 ${AppState.userSkills.length > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500 border border-slate-200'}">
+                            ${AppState.userSkills.length > 0 ? `พร้อมวิเคราะห์ · ${AppState.userSkills.length} ทักษะ` : 'ยังไม่ได้เลือกทักษะ'}
+                        </span>
                     </div>
 
                     <div class="space-y-2.5 relative">
@@ -134,14 +140,20 @@ window.InputView = {
         }
         const skills = (role.keywords && role.keywords.length > 0) ? role.keywords : (role.core_skills || []);
         const selectedSet = new Set((AppState.userSkills || []).map(s => s.toLowerCase()));
+        const theme = JobComponents.getRoleTheme(role.id);
+        const imageUrl = role.image_url || theme.imageUrl;
 
         return `
-            <div class="space-y-0.5" data-role="${ApiClient.escapeHTML(role.id)}">
-                <div class="flex flex-wrap items-center gap-2">
-                    <span class="role-badge px-2 py-0.5 rounded text-[11px] font-bold font-english">${ApiClient.escapeHTML(role.id)}</span>
-                    <span class="text-xs sm:text-sm font-bold text-slate-800">${ApiClient.escapeHTML(role.title)}</span>
+            <div class="role-header-band rounded-xl p-3 border border-slate-100 flex items-center gap-3" data-role="${ApiClient.escapeHTML(role.id)}">
+                <img src="${ApiClient.escapeHTML(imageUrl)}" alt="${ApiClient.escapeHTML(role.title)}"
+                    class="w-14 h-10 rounded-lg border border-slate-200 bg-white object-cover shrink-0 shadow-sm">
+                <div class="min-w-0 space-y-0.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="role-badge px-2 py-0.5 rounded text-[11px] font-bold font-english">${ApiClient.escapeHTML(role.id)}</span>
+                        <span class="text-xs sm:text-sm font-bold text-slate-800 truncate">${ApiClient.escapeHTML(role.title)}</span>
+                    </div>
+                    <div class="text-xs text-slate-500 truncate">${ApiClient.escapeHTML(role.en_title || '')}</div>
                 </div>
-                <div class="text-xs text-slate-500">${ApiClient.escapeHTML(role.en_title || '')}</div>
             </div>
             <div class="flex flex-wrap gap-2" data-role="${ApiClient.escapeHTML(role.id)}">
                 ${skills.map(sk => {
@@ -219,6 +231,16 @@ window.InputView = {
     renderTags() {
         const box = document.getElementById('skillsTagBox');
         const clearRow = document.getElementById('clearSkillsRow');
+        const statusBadge = document.getElementById('selectedSkillsStatusBadge');
+        if (statusBadge) {
+            if (AppState.userSkills.length > 0) {
+                statusBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold shrink-0 bg-emerald-50 text-emerald-700 border border-emerald-200';
+                statusBadge.textContent = `พร้อมวิเคราะห์ · ${AppState.userSkills.length} ทักษะ`;
+            } else {
+                statusBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold shrink-0 bg-slate-100 text-slate-500 border border-slate-200';
+                statusBadge.textContent = 'ยังไม่ได้เลือกทักษะ';
+            }
+        }
         if (!box) return;
 
         if (AppState.userSkills.length === 0) {

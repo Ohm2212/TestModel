@@ -18,6 +18,7 @@ window.App = {
         // 3. Load catalog of skills, synonyms, and 8 career roles (with illustrations & keywords)
         const catalog = await ApiClient.loadSkillsAndRoles();
         console.log(`✅ Loaded ${catalog.skills.length} skills (${catalog.acceptedSkills.length} accepted) and ${catalog.curriculum_roles.length} roles.`);
+        document.dispatchEvent(new CustomEvent('skillmatch:catalog-ready'));
 
         AppState.loadPersistedState();
 
