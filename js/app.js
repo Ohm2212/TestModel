@@ -3,23 +3,28 @@
  */
 window.App = {
     async init() {
-        console.log("🚀 Initializing SkillMatch IT SPA Router...");
+        console.log("🚀 Initializing SkillMatch IT SPA...");
 
-        // 1. Register SPA Routes (ลบ '#/' ซ้ำซ้อนออก — getCleanHash() จัดการ normalize แล้ว)
-        AppRouter.register('#/matcher', MatcherView, { title: 'SkillMatch IT - ค้นหาตำแหน่งงานที่ใช่' });
-        AppRouter.register('#/skills', SkillsView, { title: 'IT Skills Taxonomy - คลังทักษะไอที' });
+        // 1. Register 3 Primary Pages + Careers Overview + Skills Catalog
+        AppRouter.register('#/welcome', WelcomeView, { title: 'หน้าต้อนรับ | SkillMatch IT' });
+        AppRouter.register('#/careers', CareersView, { title: '8 กลุ่มอาชีพ มคอ.2 | SkillMatch IT' });
+        AppRouter.register('#/input', InputView, { title: 'กรอกและตรวจสอบทักษะ | SkillMatch IT' });
+        AppRouter.register('#/results', ResultsView, { title: 'ผลการแนะนำกลุ่มอาชีพและงาน | SkillMatch IT' });
+        AppRouter.register('#/skills', SkillsView, { title: 'คลังทักษะมาตรฐาน | SkillMatch IT' });
 
         // 2. Detect backend API
         await ApiClient.detectActiveBackend();
 
-        // 3. Load catalog of skills and roles
+        // 3. Load catalog of skills, synonyms, and 8 career roles (with illustrations & keywords)
         const catalog = await ApiClient.loadSkillsAndRoles();
-        console.log(`✅ Loaded ${catalog.skills.length} skills and ${catalog.roles.length} roles from backend.`);
+        console.log(`✅ Loaded ${catalog.skills.length} skills (${catalog.acceptedSkills.length} accepted) and ${catalog.curriculum_roles.length} roles.`);
+
+        AppState.loadPersistedState();
 
         // 4. Start Router
         AppRouter.init();
 
-        // 5. Global dropdown close listener (ลงทะเบียนครั้งเดียว — ป้องกัน listener leak จาก onMount)
+        // 5. Global dropdown close listener
         document.addEventListener('click', (e) => {
             const dropdown = document.getElementById('suggestionsDropdown');
             const searchInput = document.getElementById('skillSearchInput');
@@ -32,16 +37,15 @@ window.App = {
 };
 
 window.addEventListener('DOMContentLoaded', () => {
-    // #9: wrap in try/catch เพื่อแสดง error แทนหน้าว่างเปล่าเมื่อ backend ไม่พร้อม
     App.init().catch(err => {
         console.error('❌ App initialization failed:', err);
         Swal.fire({
             icon: 'error',
             title: 'ไม่สามารถเริ่มต้นระบบได้',
             text: 'ไม่พบ Backend API กรุณาตรวจสอบว่าเซิร์ฟเวอร์ทำงานอยู่ แล้วรีเฟรชหน้าใหม่',
-            confirmButtonColor: '#e11d48',
+            confirmButtonColor: '#2563eb',
             confirmButtonText: 'รีเฟรช',
-            customClass: { popup: 'rounded-3xl p-6', confirmButton: 'rounded-xl' }
+            customClass: { popup: 'rounded-2xl p-6', confirmButton: 'rounded-xl' }
         }).then(() => window.location.reload());
     });
 });

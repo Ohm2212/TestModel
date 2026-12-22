@@ -1,5 +1,5 @@
 /**
- * API Client & Network Service for AI Job Matcher
+ * API Client & Network Service for SkillMatch IT
  */
 window.ApiClient = {
     baseUrl: (window.location.origin && window.location.origin.startsWith("http"))
@@ -16,7 +16,6 @@ window.ApiClient = {
         const isHttpOrigin = Boolean(window.location.origin && window.location.origin.startsWith("http"));
         const isLocalHost = ["127.0.0.1", "localhost", ""].includes(window.location.hostname);
 
-        // 1. Try current window origin if on HTTP/HTTPS
         if (isHttpOrigin) {
             try {
                 const controller = new AbortController();
@@ -30,14 +29,12 @@ window.ApiClient = {
                 }
             } catch (e) { }
 
-            // On deployed HTTPS/cloud domains, always stick to current origin rather than probing 127.0.0.1
             if (!isLocalHost) {
                 this.baseUrl = window.location.origin;
                 return this.baseUrl;
             }
         }
 
-        // 2. Try common local backend ports (local dev / file:// fallback)
         for (const port of ports) {
             const testUrl = `http://127.0.0.1:${port}`;
             try {
@@ -48,7 +45,6 @@ window.ApiClient = {
                 const info = await res.json();
                 if (info.status === "online") {
                     this.baseUrl = testUrl;
-                    console.log("✅ Auto-connected to Backend API at:", this.baseUrl);
                     return this.baseUrl;
                 }
             } catch (e) { }
@@ -62,10 +58,8 @@ window.ApiClient = {
             if (res.ok) return res;
             throw new Error(`HTTP ${res.status}`);
         } catch (err) {
-            console.warn(`Connection to ${this.baseUrl} failed, retrying backend detection...`);
             await this.detectActiveBackend();
             const retryRes = await fetch(`${this.baseUrl}${endpoint}`, options);
-            // #6: ตรวจ res.ok ในรอบ retry ด้วย ป้องกัน silent HTTP error
             if (!retryRes.ok) throw new Error(`HTTP ${retryRes.status} on retry`);
             return retryRes;
         }
@@ -84,17 +78,39 @@ window.ApiClient = {
             if (skillsData && skillsData.skills) {
                 AppState.allSkills = skillsData.skills;
             }
+            if (skillsData && skillsData.accepted_skills) {
+                AppState.acceptedSkills = skillsData.accepted_skills;
+            } else {
+                AppState.acceptedSkills = AppState.allSkills;
+            }
+            if (skillsData && skillsData.synonyms) {
+                AppState.skillSynonyms = skillsData.synonyms;
+            }
             if (rolesData && rolesData.roles) {
                 AppState.allRoles = rolesData.roles;
             }
             if (rolesData && rolesData.curriculum_roles) {
                 AppState.curriculumRoles = rolesData.curriculum_roles;
             }
-            return { skills: AppState.allSkills, roles: AppState.allRoles, curriculum_roles: AppState.curriculumRoles };
+            return {
+                skills: AppState.allSkills,
+                acceptedSkills: AppState.acceptedSkills,
+                roles: AppState.allRoles,
+                curriculum_roles: AppState.curriculumRoles
+            };
         } catch (err) {
             console.warn("Error preloading skills/roles:", err);
-            return { skills: [], roles: [] };
+            return { skills: [], acceptedSkills: [], roles: [], curriculum_roles: [] };
         }
+    },
+
+    async validateSkills(skills) {
+        const response = await this.fetchWithRetry("/api/validate-skills", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ skills: skills || [] })
+        });
+        return await response.json();
     },
 
     async getRecommendations(role, skills) {

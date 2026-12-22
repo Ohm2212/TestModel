@@ -1,16 +1,18 @@
 /**
- * Client-Side Hash Router for AI Job Matcher SPA
+ * Client-Side Hash Router for SkillMatch IT (3-Step Flow + Skills Catalog)
  */
 window.AppRouter = {
     routes: {},
+    aliases: {
+        '#/matcher': '#/input'
+    },
     currentRoute: null,
     viewContainerId: 'router-view',
 
     register(path, viewObject, meta = {}) {
         this.routes[path] = {
             view: viewObject,
-            title: meta.title || 'AI Job Matcher',
-            icon: meta.icon || '🎯'
+            title: meta.title || 'SkillMatch IT'
         };
     },
 
@@ -20,25 +22,30 @@ window.AppRouter = {
     },
 
     getCleanHash() {
-        const hash = window.location.hash;
-        // Normalize empty / bare hash → redirect URL bar to '#/matcher'
-        // ใช้ replaceState (ไม่ trigger hashchange) เพื่อ sync URL bar กับ nav links
+        let hash = window.location.hash;
         if (!hash || hash === '#' || hash === '#/') {
-            history.replaceState(null, '', '#/matcher');
-            return '#/matcher';
+            history.replaceState(null, '', '#/welcome');
+            return '#/welcome';
+        }
+        if (this.aliases[hash]) {
+            const mapped = this.aliases[hash];
+            history.replaceState(null, '', mapped);
+            return mapped;
         }
         return hash;
     },
 
     handleRouting() {
+        if (typeof window.closeMobileMenu === 'function') {
+            window.closeMobileMenu();
+        }
         const hash = this.getCleanHash();
         let target = this.routes[hash];
 
-        // Fallback to matcher
         if (!target) {
-            if (this.routes['#/matcher']) {
-                target = this.routes['#/matcher'];
-                window.location.hash = '#/matcher';
+            if (this.routes['#/welcome']) {
+                target = this.routes['#/welcome'];
+                window.location.hash = '#/welcome';
             } else {
                 console.error(`Route not found for hash: ${hash}`);
                 return;
@@ -46,16 +53,13 @@ window.AppRouter = {
         }
 
         this.currentRoute = hash;
-
-        // 1. Update active states on nav links
+        document.body.classList.toggle('page-welcome', hash === '#/welcome');
         this.updateNavLinks(hash);
 
-        // 2. Render view content into container
         const container = document.getElementById(this.viewContainerId);
         if (container && target.view && typeof target.view.render === 'function') {
             container.innerHTML = target.view.render();
-            
-            // 3. Trigger view mount lifecycle hook
+
             if (typeof target.view.onMount === 'function') {
                 try {
                     target.view.onMount();
@@ -65,12 +69,10 @@ window.AppRouter = {
             }
         }
 
-        // 4. Update document title
         if (target.title) {
             document.title = target.title;
         }
 
-        // 5. Scroll to top smoothly
         window.scrollTo({ top: 0, behavior: 'instant' });
     },
 
@@ -78,7 +80,7 @@ window.AppRouter = {
         const links = document.querySelectorAll('[data-route]');
         links.forEach(link => {
             const route = link.getAttribute('data-route');
-            if (route === activeHash || (activeHash === '#/matcher' && route === '#/')) {
+            if (route === activeHash) {
                 link.classList.add('active');
             } else {
                 link.classList.remove('active');

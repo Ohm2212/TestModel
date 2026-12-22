@@ -18,6 +18,7 @@ print(f"Clean rows: {len(df_clean)}")
 
 # แก้ไขคำที่ติด bug 'instagram' จากการ find/replace ผิดพลาด
 CORRECTIONS = {
+    r"\binstagramSELLER\b": "BIGSELLER",
     r"\bBinstagramSELLER\b": "BIGSELLER",
     r"\bBinstagram\b": "Big",
     r"\bDesinstagramner\b": "Designer",

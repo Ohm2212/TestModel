@@ -7,6 +7,8 @@ recommend.py - ระบบแนะนำตำแหน่งงานแล�
 
 import sys
 import re
+import math
+from collections import Counter
 from pathlib import Path
 from typing import List, Dict, Any, Optional
 import numpy as np
@@ -48,35 +50,35 @@ CURRICULUM_ROLES = {
         "title": "เจ้าหน้าที่เทคนิคคอมพิวเตอร์",
         "en_title": "Computer Technical Officer",
         "desc": "ตรวจสอบ ติดตั้ง ซ่อมบำรุงฮาร์ดแวร์ อุปกรณ์ต่อพ่วง และแก้ไขปัญหาการใช้งานคอมพิวเตอร์",
-        "core_skills": ["windows", "vpn", "microsoft 365", "active directory", "printers", "hardware", "troubleshooting", "sql", "helpdesk", "basic networking"]
+        "core_skills": ["windows", "vpn", "microsoft 365", "active directory", "printers", "wi-fi", "tcp/ip", "sql", "helpdesk", "dns"]
     },
     "G5": {
         "id": "G5",
         "title": "ผู้ดูแลระบบ",
         "en_title": "System Administrator",
         "desc": "ติดตั้ง กำหนดค่า และบริหารจัดการระบบปฏิบัติการเครื่องแม่ข่ายและระบบเครือข่าย",
-        "core_skills": ["linux", "windows server", "active directory", "vmware", "azure", "firewall", "vpn", "microsoft 365", "switches", "network security"]
+        "core_skills": ["linux", "windows server", "active directory", "vmware", "azure", "firewall", "vpn", "microsoft 365", "switches", "backup"]
     },
     "G6": {
         "id": "G6",
         "title": "นักพัฒนาเว็บไซต์",
         "en_title": "Web Developer",
         "desc": "ออกแบบ พัฒนา และบำรุงรักษาเว็บไซต์ เว็บแอปพลิเคชัน และระบบบริการส่วนหน้า",
-        "core_skills": ["html5", "css3", "javascript", "react", "next.js", "git", "mysql", "node.js", "php", "tailwind"]
+        "core_skills": ["html5", "css3", "javascript", "react", "next.js", "git", "mysql", "node.js", "php", "wordpress"]
     },
     "G7": {
         "id": "G7",
         "title": "ผู้ช่วยผู้จัดการโครงการสารสนเทศ",
         "en_title": "IT Project Assistant",
         "desc": "ประสานงาน ติดตามแผนงาน จัดทำเอกสารข้อกำหนด และสนับสนุนการบริหารโครงการไอที",
-        "core_skills": ["project management", "agile", "scrum", "jira", "ms office", "excel", "powerpoint", "erp", "sap", "communication"]
+        "core_skills": ["project management", "agile", "scrum", "jira", "ms office", "excel", "powerpoint", "erp", "sap", "risk management"]
     },
     "G8": {
         "id": "G8",
         "title": "ผู้สร้างสรรค์เนื้อหาดิจิทัล",
         "en_title": "Content Creator",
         "desc": "ออกแบบ ผลิต และจัดการสื่อดิจิทัล สื่อประสม กราฟิก และมัลติมีเดียเพื่อการสื่อสาร",
-        "core_skills": ["tiktok", "canva", "capcut", "premiere pro", "video editing", "youtube", "photoshop", "instagram", "facebook", "content creator"]
+        "core_skills": ["tiktok", "canva", "capcut", "premiere pro", "video editing", "youtube", "photoshop", "instagram", "facebook", "reels"]
     }
 }
 
@@ -175,6 +177,65 @@ class JobRecommender:
                 # 🎯 [หัวใจหลัก]: แปลง List เป็น set() เก็บไว้ใน RAM ล่วงหน้า เพื่อให้ตรวจสอบ Membership ได้ที่ O(1)
                 "job_skills_set": set(job_skills)
             })
+
+        self.role_core_skills = self._build_frequent_role_skills()
+
+    def _build_frequent_role_skills(
+        self,
+        min_ratio: float = 0.25,
+        fallback_ratio: float = 0.20,
+        max_skills: int = 5
+    ) -> Dict[str, List[str]]:
+        """คัดเฉพาะ 5 ทักษะที่โดดเด่นและพบบ่อยจริงในแต่ละกลุ่มอาชีพ (Frequency x Group Specificity)"""
+        role_skills_map: Dict[str, List[str]] = {}
+        excluded_g8 = {"html", "html5", "css", "css3"}
+
+        global_freq: Counter = Counter()
+        for j in self.cached_jobs:
+            for sk in j["job_skills_set"]:
+                global_freq[sk] += 1
+
+        for role_id in CURRICULUM_ROLES:
+            group_jobs = [
+                j for j in self.cached_jobs
+                if normalize_role_id(j["curriculum_role_id"]) == role_id
+            ]
+            freq: Counter = Counter()
+            for j in group_jobs:
+                for sk in j["job_skills_set"]:
+                    if role_id == "G8" and sk in excluded_g8:
+                        continue
+                    freq[sk] += 1
+
+            primary_df = max(2, math.ceil(len(group_jobs) * min_ratio))
+            fallback_df = max(2, math.ceil(len(group_jobs) * fallback_ratio))
+
+            scored = sorted(
+                (
+                    ((cnt * cnt) / max(1, global_freq[sk]), cnt, sk)
+                    for sk, cnt in freq.items()
+                ),
+                key=lambda item: (-item[0], -item[1], item[2])
+            )
+
+            selected = [sk for _, cnt, sk in scored if cnt >= primary_df][:max_skills]
+            if len(selected) < max_skills:
+                for _, cnt, sk in scored:
+                    if cnt >= fallback_df and sk not in selected:
+                        selected.append(sk)
+                        if len(selected) >= max_skills:
+                            break
+
+            if len(selected) < 3:
+                selected = [sk for _, _, sk in scored[:max_skills]]
+
+            role_skills_map[role_id] = selected[:max_skills]
+
+        return role_skills_map
+
+    def get_role_core_skills(self, role_id: str) -> List[str]:
+        """คืนค่ารายการคีย์เวิร์ดหลักที่พบบ่อยของกลุ่มอาชีพที่ระบุ"""
+        return list(self.role_core_skills.get(normalize_role_id(role_id), []))
 
     # =========================================================================
     # [จุดสำคัญที่ 6: การจำแนกอาชีพด้วย Supervised ML (Logistic Regression)]
@@ -291,7 +352,7 @@ class JobRecommender:
         target_jobs = [j for j in scored_jobs if j["curriculum_role_id"] == target_role_id]
         best_target_job = max(target_jobs, key=lambda x: x["score"]) if target_jobs else scored_jobs[0]
 
-        core_skills_target = [clean_skill(s) for s in target_role_info["core_skills"]]
+        core_skills_target = self.get_role_core_skills(target_role_id)
         matched_core = [s for s in core_skills_target if s in user_skills_set]
         missing_core = [s for s in core_skills_target if s not in user_skills_set]
         # 🎯 [หัวใจหลัก]: คำนวณความพร้อมเทียบกับเกณฑ์มาตรฐาน มคอ.2 (บทที่ 3 หัวข้อ 3.4.4)
