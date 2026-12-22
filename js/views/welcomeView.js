@@ -1,66 +1,54 @@
 window.WelcomeView = {
     render() {
+        const floatingCards = [
+            { id: 'G1', cls: 'hidden md:block left-[2%] top-[7%] w-24 lg:w-28', rot: '-6deg', delay: '0s', drift: '' },
+            { id: 'G2', cls: 'hidden lg:block left-[12%] top-[41%] w-24', rot: '4deg', delay: '0.8s', drift: 'drift-b' },
+            { id: 'G3', cls: 'hidden md:block left-[3%] bottom-[8%] w-24 lg:w-28', rot: '-4deg', delay: '1.6s', drift: 'drift-b' },
+            { id: 'G4', cls: 'hidden lg:block left-[22%] bottom-[6%] w-20', rot: '6deg', delay: '2.2s', drift: '' },
+            { id: 'G5', cls: 'hidden md:block right-[3%] top-[8%] w-24 lg:w-28', rot: '6deg', delay: '0.5s', drift: 'drift-b' },
+            { id: 'G6', cls: 'hidden lg:block right-[12%] top-[40%] w-24', rot: '-5deg', delay: '1.4s', drift: '' },
+            { id: 'G7', cls: 'hidden md:block right-[3%] bottom-[9%] w-24 lg:w-28', rot: '4deg', delay: '2.0s', drift: '' },
+            { id: 'G8', cls: 'hidden lg:block right-[22%] bottom-[6%] w-20', rot: '-6deg', delay: '1.1s', drift: 'drift-b' }
+        ];
+
         return `
-        <div class="w-full space-y-8 sm:space-y-12 view-transition-in">
+        <div class="welcome-stage w-full view-transition-in">
+            <div class="welcome-float-layer" aria-hidden="true">
+                ${floatingCards.map(c => `
+                    <div class="welcome-float-card ${c.drift} ${c.cls}" data-role="${c.id}"
+                        style="--float-rot: ${c.rot}; animation-delay: ${c.delay};">
+                        <img src="/assets/roles/${c.id}.svg" alt="" class="w-full h-auto rounded-lg block">
+                    </div>
+                `).join('')}
+                <div class="welcome-vignette"></div>
+            </div>
 
-            <section class="max-w-4xl mx-auto py-6 sm:py-14 text-center space-y-5 sm:space-y-6">
-                <p class="text-sm font-semibold text-blue-600">
-                    SkillMatch IT · หลักสูตร มคอ.2
-                </p>
-                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 leading-tight">
-                    ค้นหาสายงานไอทีที่เหมาะกับทักษะของคุณ
+            <section class="relative z-10 min-h-[62vh] flex flex-col items-center justify-center text-center max-w-4xl mx-auto px-2 sm:px-6 py-10 sm:py-20 space-y-6">
+                <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 leading-tight tracking-tight">
+                    ค้นหาสายงานไอที<br class="sm:hidden">ที่เหมาะกับทักษะของคุณ
                 </h1>
+
                 <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto">
-                    บอกทักษะด้านไอทีที่คุณมี ระบบจะช่วยวิเคราะห์กลุ่มอาชีพและแนะนำตำแหน่งงานที่ตรงกับคุณที่สุด
+                    ระบุทักษะด้านไอทีที่คุณถนัด เพื่อให้ระบบวิเคราะห์กลุ่มอาชีพ มคอ.2 และแนะนำตำแหน่งงานจริงที่ตรงกับคุณ
                 </p>
 
-                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-2">
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 w-full sm:w-auto pt-2">
                     <a href="#/input"
-                        class="btn-primary-blue w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-xl text-sm sm:text-base font-semibold inline-flex items-center justify-center gap-2 cursor-pointer">
+                        class="btn-primary-blue min-h-[50px] px-7 py-3 rounded-xl text-base font-semibold inline-flex items-center justify-center gap-2 cursor-pointer">
                         <span>เริ่มกรอกทักษะ</span>
                         <i class="fa-solid fa-arrow-right text-xs"></i>
                     </a>
                     <a href="#/careers"
-                        class="btn-secondary-blue w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-xl text-sm sm:text-base font-semibold inline-flex items-center justify-center gap-2 cursor-pointer">
-                        <span>ดู 8 กลุ่มอาชีพ</span>
+                        class="btn-secondary-blue min-h-[50px] px-6 py-3 rounded-xl text-base font-semibold inline-flex items-center justify-center gap-2 cursor-pointer">
+                        <span>สำรวจ 8 กลุ่มอาชีพ</span>
                     </a>
                 </div>
+
+                <button type="button" onclick="openGuideModal()"
+                    class="skill-chip text-sm font-medium text-blue-700 hover:underline cursor-pointer pt-1 px-2 py-1 rounded-lg">
+                    ดูวิธีใช้งานระบบ
+                </button>
             </section>
-
-            <section class="border-t border-blue-200/80 pt-7 sm:pt-9 space-y-4">
-                <div class="text-center sm:text-left">
-                    <h2 class="text-base font-bold text-slate-700">
-                        ขั้นตอนการใช้งาน
-                    </h2>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
-                    <div class="welcome-step-card bg-white border border-blue-200/70 rounded-2xl p-5 sm:p-6 space-y-2.5">
-                        <span class="inline-block text-xs font-bold font-english px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">01</span>
-                        <h3 class="text-base font-bold text-slate-900">กรอกทักษะที่มี</h3>
-                        <p class="text-sm text-slate-500 leading-relaxed">
-                            เลือกหรือพิมพ์ทักษะไอทีที่คุณถนัดจากคลังมาตรฐาน
-                        </p>
-                    </div>
-
-                    <div class="welcome-step-card bg-white border border-blue-200/70 rounded-2xl p-5 sm:p-6 space-y-2.5">
-                        <span class="inline-block text-xs font-bold font-english px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">02</span>
-                        <h3 class="text-base font-bold text-slate-900">วิเคราะห์ 8 กลุ่มอาชีพ</h3>
-                        <p class="text-sm text-slate-500 leading-relaxed">
-                            โมเดลจำแนกสายงาน มคอ.2 ที่ตรงกับทักษะของคุณ
-                        </p>
-                    </div>
-
-                    <div class="welcome-step-card bg-white border border-blue-200/70 rounded-2xl p-5 sm:p-6 space-y-2.5">
-                        <span class="inline-block text-xs font-bold font-english px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">03</span>
-                        <h3 class="text-base font-bold text-slate-900">แนะนำงานและ Skill Gap</h3>
-                        <p class="text-sm text-slate-500 leading-relaxed">
-                            ดูตำแหน่งงานจริงพร้อมทักษะที่ควรฝึกเพิ่มเติม
-                        </p>
-                    </div>
-                </div>
-            </section>
-
         </div>
         `;
     }

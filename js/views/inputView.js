@@ -2,6 +2,7 @@ window.InputView = {
     _unsubSkills: null,
     currentSuggestions: [],
     activeSuggestionIndex: -1,
+    activeRoleTab: 'G1',
 
     render() {
         const totalAccepted = (AppState.allSkills && AppState.allSkills.length) || 444;
@@ -10,7 +11,7 @@ window.InputView = {
         <div class="w-full space-y-4 view-transition-in">
             <div>
                 <a href="#/welcome"
-                    class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-blue-600 py-1.5 pr-2 rounded-lg transition-colors">
+                    class="back-link inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-blue-600 py-1.5 pr-2 rounded-lg transition-colors">
                     <i class="fa-solid fa-arrow-left text-xs"></i>
                     <span>กลับหน้าต้อนรับ</span>
                 </a>
@@ -75,14 +76,17 @@ window.InputView = {
                 <aside class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4">
                     <div class="space-y-1">
                         <h2 class="text-sm sm:text-base font-bold text-slate-800">
-                            ทักษะแนะนำยอดนิยม (แตะเพื่อเพิ่ม)
+                            ทักษะแนะนำตาม 8 กลุ่มอาชีพ
                         </h2>
                         <p class="text-xs sm:text-sm text-slate-500">
-                            กดเลือกทักษะยอดฮิตเพื่อเพิ่มเข้าสู่รายการทันที
+                            เลือกสายงานเพื่อดู 5 ทักษะโดดเด่นจากฐานข้อมูลจริง (แตะเพื่อเพิ่มหรือเอาออก)
                         </p>
                     </div>
-                    <div class="flex flex-wrap gap-2">
-                        ${this.renderQuickSkillButtons()}
+                    <div id="roleTabsRow" class="flex flex-wrap gap-1.5">
+                        ${this.renderRoleTabs()}
+                    </div>
+                    <div id="roleQuickSkillsBox" class="pt-3 border-t border-slate-100 space-y-3">
+                        ${this.renderRoleSkillChipsMarkup()}
                     </div>
                     <div class="border-t border-slate-100 pt-4">
                         <a href="#/skills"
@@ -97,18 +101,92 @@ window.InputView = {
         `;
     },
 
-    renderQuickSkillButtons() {
-        const quickSkills = [
-            "JavaScript", "Docker", "React", "PostgreSQL",
-            "Python", "SQL", "Git", "Figma",
-            "HTML5", "CSS3", "Linux", "Canva"
-        ];
-        return quickSkills.map(s => `
-            <button type="button" onclick="InputView.addQuickSkill('${s.toLowerCase()}')"
-                class="px-3.5 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white transition text-xs sm:text-sm font-medium font-english cursor-pointer">
-                + ${s}
-            </button>
-        `).join('');
+    getActiveRole() {
+        const roles = AppState.curriculumRoles || [];
+        return roles.find(r => r.id === this.activeRoleTab) || roles[0] || null;
+    },
+
+    renderRoleTabs() {
+        const roles = AppState.curriculumRoles || [];
+        if (roles.length === 0) {
+            return `<span class="text-xs text-slate-400">กำลังโหลดกลุ่มอาชีพ...</span>`;
+        }
+        const activeRole = this.getActiveRole();
+        if (activeRole && this.activeRoleTab !== activeRole.id) {
+            this.activeRoleTab = activeRole.id;
+        }
+        return roles.map(role => {
+            const isActive = activeRole && role.id === activeRole.id;
+            return `
+                <button type="button" data-role="${ApiClient.escapeHTML(role.id)}"
+                    onclick="InputView.setActiveRoleTab('${ApiClient.escapeHTML(role.id)}')"
+                    class="role-tab ${isActive ? 'role-tab-active' : ''} px-3 py-1.5 rounded-lg text-xs font-bold font-english cursor-pointer">
+                    ${ApiClient.escapeHTML(role.id)}
+                </button>
+            `;
+        }).join('');
+    },
+
+    renderRoleSkillChipsMarkup() {
+        const role = this.getActiveRole();
+        if (!role) {
+            return `<div class="text-xs text-slate-400">กำลังโหลดทักษะแนะนำ...</div>`;
+        }
+        const skills = (role.keywords && role.keywords.length > 0) ? role.keywords : (role.core_skills || []);
+        const selectedSet = new Set((AppState.userSkills || []).map(s => s.toLowerCase()));
+
+        return `
+            <div class="space-y-0.5" data-role="${ApiClient.escapeHTML(role.id)}">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="role-badge px-2 py-0.5 rounded text-[11px] font-bold font-english">${ApiClient.escapeHTML(role.id)}</span>
+                    <span class="text-xs sm:text-sm font-bold text-slate-800">${ApiClient.escapeHTML(role.title)}</span>
+                </div>
+                <div class="text-xs text-slate-500">${ApiClient.escapeHTML(role.en_title || '')}</div>
+            </div>
+            <div class="flex flex-wrap gap-2" data-role="${ApiClient.escapeHTML(role.id)}">
+                ${skills.map(sk => {
+                    const clean = sk.toLowerCase();
+                    const isSelected = selectedSet.has(clean);
+                    return `
+                        <button type="button" data-skill="${ApiClient.escapeHTML(clean)}"
+                            onclick="InputView.toggleQuickSkillFromEl(this)"
+                            class="skill-chip px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium font-english cursor-pointer inline-flex items-center gap-1.5 ${isSelected ? 'role-tab-active' : 'role-badge'}">
+                            <i class="${isSelected ? 'fa-solid fa-check' : 'fa-solid fa-plus'} text-[10px]"></i>
+                            <span>${ApiClient.escapeHTML(sk)}</span>
+                        </button>
+                    `;
+                }).join('')}
+            </div>
+        `;
+    },
+
+    setActiveRoleTab(roleId) {
+        this.activeRoleTab = roleId;
+        const tabsRow = document.getElementById('roleTabsRow');
+        if (tabsRow) tabsRow.innerHTML = this.renderRoleTabs();
+        this.renderRoleSkillChips();
+    },
+
+    renderRoleSkillChips() {
+        const box = document.getElementById('roleQuickSkillsBox');
+        if (box) box.innerHTML = this.renderRoleSkillChipsMarkup();
+    },
+
+    toggleQuickSkillFromEl(el) {
+        const skill = el ? el.getAttribute('data-skill') : '';
+        if (skill) this.toggleQuickSkill(skill);
+    },
+
+    toggleQuickSkill(skill) {
+        const clean = String(skill || '').trim().toLowerCase();
+        if (!clean) return;
+        const idx = (AppState.userSkills || []).indexOf(clean);
+        if (idx !== -1) {
+            AppState.removeSkill(idx);
+        } else {
+            AppState.addSkill(clean);
+            this.renderValidationFeedback(AppState.lastValidationMessage);
+        }
     },
 
     onMount() {
@@ -120,10 +198,22 @@ window.InputView = {
         }
         this._unsubSkills = AppState.subscribe('skills', () => {
             this.renderTags();
+            this.renderRoleSkillChips();
         });
 
         this.renderTags();
+        this.renderRoleSkillChips();
         this.renderValidationFeedback(AppState.lastValidationMessage);
+
+        if (!AppState.curriculumRoles || AppState.curriculumRoles.length === 0) {
+            setTimeout(() => {
+                if (AppRouter.currentRoute === '#/input' && AppState.curriculumRoles.length > 0) {
+                    const tabsRow = document.getElementById('roleTabsRow');
+                    if (tabsRow) tabsRow.innerHTML = this.renderRoleTabs();
+                    this.renderRoleSkillChips();
+                }
+            }, 400);
+        }
     },
 
     renderTags() {

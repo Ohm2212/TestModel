@@ -43,7 +43,7 @@
         <div class="relative max-w-[1400px] mx-auto px-3.5 sm:px-6 lg:px-8">
             <div class="h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
 
-                <a href="#/welcome" class="flex items-center gap-2.5 shrink-0">
+                <a href="#/welcome" class="flex items-center gap-2.5 shrink-0" title="กลับหน้าแรก">
                     <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-blue-600 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center font-english">
                         SM
                     </span>
@@ -51,17 +51,46 @@
                         <span class="text-base sm:text-lg font-extrabold text-slate-900 font-english tracking-tight block">
                             SkillMatch <span class="text-blue-600">IT</span>
                         </span>
-                        <span class="hidden sm:block text-[11px] sm:text-xs text-slate-500">
+                        <span class="hidden xl:block text-xs text-slate-500">
                             หลักสูตร มคอ.2 สาขาเทคโนโลยีสารสนเทศ
                         </span>
                     </div>
                 </a>
+
+                <nav aria-label="เมนูหลัก" class="hidden lg:flex items-center gap-1">
+                    <a href="#/input" data-route="#/input"
+                        class="nav-link px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 whitespace-nowrap">
+                        กรอกทักษะ
+                    </a>
+                    <a href="#/results" data-route="#/results"
+                        class="nav-link px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 whitespace-nowrap">
+                        ผลการแนะนำ
+                    </a>
+                    <a href="#/careers" data-route="#/careers"
+                        class="nav-link px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 whitespace-nowrap">
+                        8 กลุ่มอาชีพ
+                    </a>
+                    <a href="#/skills" data-route="#/skills"
+                        class="nav-link px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 whitespace-nowrap">
+                        คลังทักษะ
+                    </a>
+                    <a href="/inspect.html" target="_blank"
+                        class="nav-link px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 inline-flex items-center gap-1.5 whitespace-nowrap">
+                        <span>แกะรอยระบบ</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-60"></i>
+                    </a>
+                </nav>
 
                 <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     <a href="#/input" id="headerSkillBadge"
                         class="hidden text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-1.5 rounded-lg items-center whitespace-nowrap">
                         0 ทักษะ
                     </a>
+                    <button type="button" id="guideBtn" onclick="openGuideModal()"
+                        aria-label="คู่มือการใช้งาน" title="คู่มือการใช้งาน"
+                        class="text-xs font-semibold text-slate-700 hover:text-blue-700 min-h-[38px] min-w-[38px] px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-slate-300 bg-white flex items-center justify-center transition cursor-pointer">
+                        <i class="fa-solid fa-circle-info text-sm"></i>
+                    </button>
                     <button type="button" id="themeToggleBtn" onclick="toggleTheme()"
                         aria-label="สลับธีมมืด/สว่าง" title="สลับธีมมืด/สว่าง"
                         class="text-xs font-semibold text-slate-700 hover:text-blue-700 min-h-[38px] min-w-[38px] px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-slate-300 bg-white flex items-center justify-center transition cursor-pointer">
@@ -69,35 +98,27 @@
                     </button>
                     <button type="button" id="mobileMenuBtn" onclick="toggleMobileMenu()"
                         aria-label="เปิดเมนูนำทาง" aria-expanded="false" aria-controls="mobileMenuPanel"
-                        class="text-xs sm:text-sm font-semibold text-slate-700 hover:text-blue-700 min-h-[38px] min-w-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-lg border border-slate-200 hover:border-slate-300 bg-white flex items-center justify-center gap-2 transition cursor-pointer">
+                        class="lg:hidden text-xs font-semibold text-slate-700 hover:text-blue-700 min-h-[38px] min-w-[38px] px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-slate-300 bg-white flex items-center justify-center transition cursor-pointer">
                         <i id="mobileMenuIcon" class="fa-solid fa-bars text-sm"></i>
-                        <span class="hidden sm:inline">เมนู</span>
                     </button>
                 </div>
             </div>
 
-            <nav id="mobileMenuPanel" aria-label="เมนูนำทาง"
-                class="hidden border-t border-slate-200 bg-white lg:border lg:rounded-2xl lg:shadow-xl lg:w-72 lg:absolute lg:right-8 lg:top-full lg:mt-2 lg:z-50 -mx-3.5 sm:-mx-6 lg:mx-0">
-                <div class="px-3.5 sm:px-6 lg:px-3 py-3 space-y-1">
-                    <div class="text-xs font-semibold text-slate-400 px-3 pt-1 pb-0.5">ขั้นตอนหลัก</div>
-                    <a href="#/welcome" data-route="#/welcome" onclick="closeMobileMenu()"
-                        class="nav-link px-3 py-2.5 min-h-[44px] rounded-xl flex items-center gap-3 text-sm font-semibold text-slate-700">
-                        <span class="step-pill">1</span>
-                        <span>ต้อนรับ</span>
-                    </a>
+            <nav id="mobileMenuPanel" aria-label="เมนูนำทางมือถือ"
+                class="lg:hidden hidden border-t border-slate-200 bg-white -mx-3.5 sm:-mx-6">
+                <div class="px-3.5 sm:px-6 py-3 space-y-1">
                     <a href="#/input" data-route="#/input" onclick="closeMobileMenu()"
                         class="nav-link px-3 py-2.5 min-h-[44px] rounded-xl flex items-center gap-3 text-sm font-semibold text-slate-700">
-                        <span class="step-pill">2</span>
+                        <i class="fa-solid fa-keyboard text-xs w-5 text-center text-slate-500"></i>
                         <span>กรอกทักษะ</span>
                     </a>
                     <a href="#/results" data-route="#/results" onclick="closeMobileMenu()"
                         class="nav-link px-3 py-2.5 min-h-[44px] rounded-xl flex items-center gap-3 text-sm font-semibold text-slate-700">
-                        <span class="step-pill">3</span>
-                        <span>แนะนำ</span>
+                        <i class="fa-solid fa-chart-simple text-xs w-5 text-center text-slate-500"></i>
+                        <span>ผลการแนะนำ</span>
                     </a>
 
                     <div class="border-t border-slate-100 pt-2 mt-2 space-y-1">
-                        <div class="text-xs font-semibold text-slate-400 px-3 pt-1 pb-0.5">เครื่องมือเพิ่มเติม</div>
                         <a href="#/careers" data-route="#/careers" onclick="closeMobileMenu()"
                             class="nav-link-util px-3 py-2.5 min-h-[44px] rounded-xl flex items-center gap-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">
                             <i class="fa-solid fa-briefcase text-xs w-5 text-center text-slate-500"></i>
@@ -136,6 +157,73 @@
         </div>
     </footer>
 
+    <div id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle"
+        onclick="if (event.target === this) closeGuideModal();"
+        class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+        <div class="bg-white border border-slate-200 rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-5 shadow-xl">
+            <div class="flex items-start justify-between gap-3">
+                <div class="space-y-0.5">
+                    <h2 id="guideModalTitle" class="text-base sm:text-lg font-bold text-slate-900">
+                        คู่มือการใช้งาน SkillMatch IT
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500">
+                        3 ขั้นตอนง่ายๆ ในการวิเคราะห์สายงานไอทีที่เหมาะกับคุณ
+                    </p>
+                </div>
+                <button type="button" onclick="closeGuideModal()" aria-label="ปิดคู่มือ"
+                    class="min-h-[36px] min-w-[36px] rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition cursor-pointer shrink-0">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3">
+                <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold font-english shrink-0">01</span>
+                    <div class="space-y-0.5">
+                        <h3 class="text-sm font-bold text-slate-900">กรอกทักษะที่มี</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                            พิมพ์ชื่อทักษะไอที หรือเลือกจากคลังทักษะมาตรฐานและชุดทักษะตัวอย่างของ 8 กลุ่มอาชีพ
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold font-english shrink-0">02</span>
+                    <div class="space-y-0.5">
+                        <h3 class="text-sm font-bold text-slate-900">วิเคราะห์ 8 กลุ่มอาชีพ มคอ.2</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                            โมเดลจัดอันดับกลุ่มอาชีพที่สอดคล้องกับทักษะของคุณ พร้อมแสดงคีย์เวิร์ดหลักของแต่ละกลุ่ม
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold font-english shrink-0">03</span>
+                    <div class="space-y-0.5">
+                        <h3 class="text-sm font-bold text-slate-900">ดูตำแหน่งงานและทักษะที่ควรฝึกเพิ่ม</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                            เปรียบเทียบกับตำแหน่งงานจริงเพื่อดูเปอร์เซ็นต์ความตรงกันและทักษะที่ควรพัฒนาต่อ
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-xs text-slate-500">
+                สามารถคลิกโลโก้ <strong class="text-slate-700 font-english">SkillMatch IT</strong> มุมซ้ายบนเพื่อกลับหน้าต้อนรับได้ทุกเมื่อ
+            </p>
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeGuideModal()"
+                    class="btn-secondary-blue px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer">
+                    ปิด
+                </button>
+                <a href="#/input" onclick="closeGuideModal()"
+                    class="btn-primary-blue px-4 py-2 rounded-lg text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+                    <span>เริ่มกรอกทักษะ</span>
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
     <script>
         window.syncThemeToggleUI = function () {
             const isDark = document.documentElement.classList.contains('dark');
@@ -173,8 +261,26 @@
             if (btn) btn.setAttribute('aria-expanded', 'false');
             if (icon) icon.className = 'fa-solid fa-bars text-sm';
         };
+        window.openGuideModal = function () {
+            window.closeMobileMenu();
+            const modal = document.getElementById('guideModal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        };
+        window.closeGuideModal = function () {
+            const modal = document.getElementById('guideModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        };
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') window.closeMobileMenu();
+            if (e.key === 'Escape') {
+                window.closeMobileMenu();
+                window.closeGuideModal();
+            }
         });
         document.addEventListener('click', (e) => {
             const header = document.querySelector('header');
@@ -186,16 +292,16 @@
         window.addEventListener('DOMContentLoaded', window.syncThemeToggleUI);
     </script>
 
-    <script src="js/state.js?v=6.13.0"></script>
-    <script src="js/api.js?v=6.13.0"></script>
-    <script src="js/components/jobCard.js?v=6.13.0"></script>
-    <script src="js/views/welcomeView.js?v=6.13.0"></script>
-    <script src="js/views/careersView.js?v=6.13.0"></script>
-    <script src="js/views/inputView.js?v=6.13.0"></script>
-    <script src="js/views/resultsView.js?v=6.13.0"></script>
-    <script src="js/views/skillsView.js?v=6.13.0"></script>
-    <script src="js/router.js?v=6.13.0"></script>
-    <script src="js/app.js?v=6.13.0"></script>
+    <script src="js/state.js?v=6.15.0"></script>
+    <script src="js/api.js?v=6.15.0"></script>
+    <script src="js/components/jobCard.js?v=6.15.0"></script>
+    <script src="js/views/welcomeView.js?v=6.15.0"></script>
+    <script src="js/views/careersView.js?v=6.15.0"></script>
+    <script src="js/views/inputView.js?v=6.15.0"></script>
+    <script src="js/views/resultsView.js?v=6.15.0"></script>
+    <script src="js/views/skillsView.js?v=6.15.0"></script>
+    <script src="js/router.js?v=6.15.0"></script>
+    <script src="js/app.js?v=6.15.0"></script>
 </body>
 
 </html>

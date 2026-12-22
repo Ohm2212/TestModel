@@ -50,7 +50,7 @@ window.SkillsView = {
 
             <div>
                 <a href="#/input"
-                    class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-blue-600 py-1.5 pr-2 rounded-lg transition-colors">
+                    class="back-link inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-blue-600 py-1.5 pr-2 rounded-lg transition-colors">
                     <i class="fa-solid fa-arrow-left text-[11px]"></i>
                     <span id="skillsBackCount">กลับหน้ากรอกทักษะ (${AppState.userSkills.length})</span>
                 </a>
@@ -204,7 +204,7 @@ window.SkillsView = {
             const isSelected = AppState.userSkills.includes(skill.toLowerCase());
             return `
                 <button type="button" onclick="SkillsView.toggleSkill('${skill.replace(/'/g, "\\'")}')"
-                    class="px-3.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium font-english cursor-pointer transition inline-flex items-center gap-1.5 ${isSelected ? 'bg-blue-600 text-white' : 'bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 hover:border-slate-300'}">
+                    class="skill-chip px-3.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium font-english cursor-pointer inline-flex items-center gap-1.5 ${isSelected ? 'bg-blue-600 text-white' : 'bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 hover:border-slate-300'}">
                     <i class="${isSelected ? 'fa-solid fa-check' : 'fa-solid fa-plus'} text-[10px]"></i>
                     <span>${ApiClient.escapeHTML(skill)}</span>
                 </button>
